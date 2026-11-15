@@ -1,0 +1,20 @@
+# Rust
+/target
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Reference CAD files kept in the repo root, not part of the project
+/*.STEP
+/*.step
+/*.SLDPRT
+/*.3mf
+/*.stl
+/*.dwg
+/*.dxf
+/*.webp
+/HFS3-*
+
+# Browser build output
+/crates/panelboss-app/dist

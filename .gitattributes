@@ -1,0 +1,2 @@
+# Exporter reference files are compared byte for byte: never convert line endings.
+crates/panelboss-core/tests/** -text

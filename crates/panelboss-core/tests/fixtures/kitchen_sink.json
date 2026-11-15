@@ -1,0 +1,56 @@
+{
+  "spec": "custom",
+  "width": 120,
+  "height": 80.25,
+  "features": [
+    { "id": "hole-tie", "type": "round_hole", "x": 10.03125, "y": 20.0078125, "diameter": 6.35, "label": "IN" },
+    { "id": "hole-odd", "type": "round_hole", "x": 33.333333333, "y": 0.1, "diameter": 7.0000001 },
+    { "id": "mount", "type": "mounting_hole", "x": 5, "y": 5, "diameter": 3.2 },
+    { "id": "rect", "type": "rect_cutout", "x": 60.25, "y": 40.125, "width": 21.3, "height": 7.77, "label": "LCD" },
+    { "id": "rect-edge", "type": "rect_cutout", "x": 5, "y": 75.25, "width": 10, "height": 10 },
+    { "id": "text-escape", "type": "text_label", "x": 30, "y": 12.5, "text": "A&B <\"x\"> 100%", "fontSize": 3.5 },
+    { "id": "text-plain", "type": "text_label", "x": 90.1, "y": 70.7, "text": "OUT", "fontSize": 2 },
+    {
+      "id": "gauge-rotated", "type": "gauge", "x": 30, "y": 45,
+      "shape": "round", "radius": 12.5, "startAngle": -150, "endAngle": 150,
+      "tickCount": 7, "tickLength": 3.3, "subTickCount": 2, "subTickLength": 1.1,
+      "baseline": true, "labeling": true, "labelInitial": -1, "labelIncrement": 0.5,
+      "labelSpacing": 2.2, "labelFontSize": 2.1, "labelRotate": true
+    },
+    {
+      "id": "gauge-reverse", "type": "gauge", "x": 95, "y": 30,
+      "shape": "round", "radius": 10, "startAngle": 90, "endAngle": -90,
+      "tickCount": 6, "tickLength": 2, "subTickCount": 0, "subTickLength": 1,
+      "baseline": true, "labeling": true, "labelInitial": 10, "labelIncrement": -2.5,
+      "labelSpacing": 1.5, "labelFontSize": 1.8, "labelRotate": true
+    },
+    {
+      "id": "gauge-wide", "type": "gauge", "x": 95, "y": 55,
+      "shape": "round", "radius": 8, "startAngle": -400, "endAngle": 33.3,
+      "tickCount": 3, "tickLength": 2, "subTickCount": 1, "subTickLength": 1,
+      "baseline": true, "labeling": false, "labelInitial": 0, "labelIncrement": 1,
+      "labelSpacing": 2, "labelFontSize": 2.5, "labelRotate": false
+    },
+    {
+      "id": "gauge-zero-sweep", "type": "gauge", "x": 50, "y": 50,
+      "shape": "round", "radius": 8, "startAngle": 45, "endAngle": 45.05,
+      "tickCount": 3, "tickLength": 2, "subTickCount": 1, "subTickLength": 1,
+      "baseline": true, "labeling": true, "labelInitial": 0, "labelIncrement": 1,
+      "labelSpacing": 2, "labelFontSize": 2.5, "labelRotate": false
+    },
+    {
+      "id": "gauge-linear", "type": "gauge", "x": 60, "y": 65,
+      "shape": "linear", "radius": 47, "startAngle": -135, "endAngle": 135,
+      "tickCount": 9, "tickLength": 3, "subTickCount": 3, "subTickLength": 1.5,
+      "baseline": true, "labeling": true, "labelInitial": 0.25, "labelIncrement": 1000000,
+      "labelSpacing": 2, "labelFontSize": 2.5, "labelRotate": true
+    },
+    {
+      "id": "gauge-linear-bare", "type": "gauge", "x": 60, "y": 10,
+      "shape": "linear", "radius": 20, "startAngle": 0, "endAngle": 0,
+      "tickCount": 4, "tickLength": 2, "subTickCount": 1, "subTickLength": 1,
+      "baseline": false, "labeling": false, "labelInitial": 0, "labelIncrement": 1,
+      "labelSpacing": 2, "labelFontSize": 2.5, "labelRotate": false
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "spec": "eurorack_3u",
+  "width": 40.64,
+  "height": 128.5,
+  "features": [
+    {
+      "type": "round_hole",
+      "x": 20.5,
+      "y": 33.5,
+      "diameter": 6.35,
+      "id": "f9728865-fc26-40b6-9f91-94192679481f"
+    },
+    {
+      "type": "round_hole",
+      "x": 20.5,
+      "y": 92.5,
+      "diameter": 6.35,
+      "id": "3a54475e-f228-4e31-9c4f-29aa923b68d1"
+    },
+    {
+      "type": "rect_cutout",
+      "x": 23.25,
+      "y": 59.25,
+      "width": 22.5,
+      "height": 16.5,
+      "id": "2534a08d-71e4-4d64-a71a-cb6928831b63"
+    }
+  ]
+}

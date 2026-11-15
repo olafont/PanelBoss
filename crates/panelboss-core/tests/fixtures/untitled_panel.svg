@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="40.6400mm" height="128.5000mm" viewBox="0 0 40.6400 128.5000">
+  <!-- PanelBoss export · units: mm -->
+  <g id="cut">
+    <rect x="0" y="0" width="40.6400" height="128.5000" fill="none" stroke="#000" stroke-width="0.1"/>
+    <circle cx="20.5000" cy="33.5000" r="3.1750" fill="none" stroke="#000" stroke-width="0.1"/>
+    <circle cx="20.5000" cy="92.5000" r="3.1750" fill="none" stroke="#000" stroke-width="0.1"/>
+    <rect x="12.0000" y="51.0000" width="22.5000" height="16.5000" fill="none" stroke="#000" stroke-width="0.1"/>
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = ["crates/panelboss-core", "crates/panelboss-app"]
+
+[workspace.package]
+version = "0.1.1"
+edition = "2021"
+license = "GPL-3.0-or-later"
+authors = ["Olivier Lafont"]

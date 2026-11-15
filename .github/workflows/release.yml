@@ -1,0 +1,120 @@
+# Builds PanelBoss for macOS (universal), Windows and Linux.
+#
+# Pushing a version tag builds all three and publishes a GitHub release:
+#   git tag v0.1.1 && git push origin v0.1.1
+# The tag must match the version in Cargo.toml.
+#
+# Running it by hand builds and tests without releasing; the packages are
+# kept as artifacts of the run:
+#   gh workflow run release.yml
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-universal
+            os: macos-latest
+          - name: windows-x86_64
+            os: windows-latest
+          - name: linux-x86_64
+            # An older Ubuntu, so the binary runs on older distributions too.
+            os: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Read the version
+        id: version
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match Cargo.toml version $version" >&2
+            exit 1
+          fi
+          echo "stem=PanelBoss-$version-${{ matrix.name }}" >> "$GITHUB_OUTPUT"
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+
+      - name: Test
+        run: cargo test --workspace
+
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          scripts/bundle-macos.sh --universal
+          lipo -archs target/bundle/PanelBoss.app/Contents/MacOS/PanelBoss
+          codesign --verify --deep --strict target/bundle/PanelBoss.app
+          # ditto keeps the code signature intact inside the zip.
+          ditto -c -k --keepParent target/bundle/PanelBoss.app "${{ steps.version.outputs.stem }}.zip"
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          cargo build --release -p panelboss-app
+          stem="${{ steps.version.outputs.stem }}"
+          mkdir "$stem"
+          cp target/release/panelboss.exe "$stem/PanelBoss.exe"
+          cp LICENSE README.md docs/MANUAL.md "$stem/"
+          7z a "$stem.zip" "$stem"
+
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          cargo build --release -p panelboss-app
+          stem="${{ steps.version.outputs.stem }}"
+          mkdir "$stem"
+          cp target/release/panelboss LICENSE README.md docs/MANUAL.md "$stem/"
+          cp crates/panelboss-app/assets/icon.png "$stem/panelboss.png"
+          tar czf "$stem.tar.gz" "$stem"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            PanelBoss-*.zip
+            PanelBoss-*.tar.gz
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "PanelBoss ${GITHUB_REF_NAME#v}" \
+            --notes-file .github/release-notes.md

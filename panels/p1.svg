@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="40.6400mm" height="128.5000mm" viewBox="0 0 40.6400 128.5000">
+  <!-- PanelBoss export · units: mm -->
+  <g id="cut">
+    <rect x="0" y="0" width="40.6400" height="128.5000" fill="none" stroke="#000" stroke-width="0.1"/>
+    <circle cx="7.5000" cy="3.0000" r="1.6000" fill="none" stroke="#000" stroke-width="0.1"/>
+    <circle cx="7.5000" cy="125.5000" r="1.6000" fill="none" stroke="#000" stroke-width="0.1"/>
+    <circle cx="33.1400" cy="3.0000" r="1.6000" fill="none" stroke="#000" stroke-width="0.1"/>
+    <circle cx="33.1400" cy="125.5000" r="1.6000" fill="none" stroke="#000" stroke-width="0.1"/>
+    <circle cx="19.5000" cy="25.0000" r="3.1750" fill="none" stroke="#000" stroke-width="0.1"/>
+    <circle cx="19.5000" cy="39.5000" r="3.1750" fill="none" stroke="#000" stroke-width="0.1"/>
+    <circle cx="19.5000" cy="54.5000" r="3.1750" fill="none" stroke="#000" stroke-width="0.1"/>
+    <circle cx="19.5000" cy="68.5000" r="3.1750" fill="none" stroke="#000" stroke-width="0.1"/>
+    <circle cx="19.5000" cy="85.5000" r="3.1750" fill="none" stroke="#000" stroke-width="0.1"/>
+    <circle cx="19.5000" cy="97.5000" r="3.1750" fill="none" stroke="#000" stroke-width="0.1"/>
+  </g>
+</svg>

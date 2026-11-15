@@ -1,0 +1,13 @@
+{
+  "spec": "eurorack_3u", "width": 60.6, "height": 128.5,
+  "features": [
+    { "id": "a", "type": "mounting_slot", "x": 7.5, "y": 3.0, "width": 5.2, "height": 3.2 },
+    { "id": "b", "type": "mounting_slot", "x": 7.5, "y": 125.5, "width": 5.2, "height": 3.2 },
+    { "id": "c", "type": "mounting_slot", "x": 53.22, "y": 3.0, "width": 5.2, "height": 3.2 },
+    { "id": "d", "type": "mounting_slot", "x": 53.22, "y": 125.5, "width": 5.2, "height": 3.2 },
+    { "id": "v", "type": "mounting_slot", "x": 30.0, "y": 60.0, "width": 4.0, "height": 11.0 },
+    { "id": "o", "type": "mounting_slot", "x": 30.0, "y": 90.0, "width": 6.0, "height": 6.0 },
+    { "id": "h", "type": "round_hole", "x": 15.0, "y": 40.0, "diameter": 6.35 },
+    { "id": "r", "type": "rect_cutout", "x": 40.0, "y": 30.0, "width": 12.0, "height": 8.0 }
+  ]
+}

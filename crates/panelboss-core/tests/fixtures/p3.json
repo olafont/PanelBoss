@@ -1,0 +1,150 @@
+{
+  "spec": "eurorack_3u",
+  "width": 40.64,
+  "height": 128.5,
+  "features": [
+    {
+      "type": "text_label",
+      "x": 19.5,
+      "y": 21,
+      "text": "xzbit",
+      "fontSize": 6.5,
+      "id": "fdabd8e2-42fc-4617-aabc-8bff5c3f1e1c"
+    },
+    {
+      "type": "round_hole",
+      "x": 19.5,
+      "y": 38,
+      "diameter": 6.35,
+      "id": "a33d067d-f09a-4b26-bd7e-35abcce2405e"
+    },
+    {
+      "type": "gauge",
+      "x": 19.5,
+      "y": 101,
+      "shape": "round",
+      "radius": 15,
+      "startAngle": -135,
+      "endAngle": 135,
+      "tickCount": 10,
+      "tickLength": 4,
+      "subTickCount": 4,
+      "subTickLength": 2,
+      "baseline": true,
+      "labeling": true,
+      "labelInitial": 0,
+      "labelIncrement": 1,
+      "labelSpacing": 2,
+      "labelFontSize": 2.5,
+      "labelRotate": false,
+      "id": "0822b77f-6fd5-40c7-a8d3-0c5cdb9767d5"
+    },
+    {
+      "id": "3bec5335-b31c-457f-8481-420724cad9ac",
+      "type": "mounting_hole",
+      "x": 7.5,
+      "y": 3,
+      "diameter": 3.2
+    },
+    {
+      "id": "628cf058-c4ab-4382-aff1-39fb2862fa4a",
+      "type": "mounting_hole",
+      "x": 7.5,
+      "y": 125.5,
+      "diameter": 3.2
+    },
+    {
+      "id": "3525865d-5e99-496b-b8c9-0c0e71df70ea",
+      "type": "mounting_hole",
+      "x": 33.14,
+      "y": 3,
+      "diameter": 3.2
+    },
+    {
+      "id": "2be34318-714d-49d1-8e99-4232cd3e081f",
+      "type": "mounting_hole",
+      "x": 33.14,
+      "y": 125.5,
+      "diameter": 3.2
+    },
+    {
+      "type": "round_hole",
+      "x": 19.5,
+      "y": 53,
+      "diameter": 6.35,
+      "id": "281d7fd4-9b30-412b-a139-6e61629d05ee"
+    },
+    {
+      "type": "round_hole",
+      "x": 19.5,
+      "y": 68.5,
+      "diameter": 6.35,
+      "id": "94e5a31a-c16a-4d29-b506-5f71565b8dd5"
+    },
+    {
+      "type": "round_hole",
+      "x": 19.5,
+      "y": 101,
+      "diameter": 8,
+      "id": "8e293bce-80c3-4006-8a03-c3aa983c8259"
+    },
+    {
+      "type": "round_hole",
+      "x": 58,
+      "y": 16.5,
+      "diameter": 8,
+      "id": "4276c76b-d72e-4d18-b565-7b68dcd146f7"
+    },
+    {
+      "type": "round_hole",
+      "x": 64.5,
+      "y": 27,
+      "diameter": 8,
+      "id": "9b59f668-9792-48d4-9dfa-95d9dc9c79ab"
+    },
+    {
+      "type": "round_hole",
+      "x": 71,
+      "y": 16.5,
+      "diameter": 8,
+      "id": "72fd3bd1-a059-41a9-bb5c-d30f9a7eb649"
+    },
+    {
+      "type": "round_hole",
+      "x": 64.5,
+      "y": 9,
+      "diameter": 8,
+      "id": "d6414c91-5908-4411-bb3c-7fc19b89eb1f"
+    },
+    {
+      "type": "round_hole",
+      "x": 53,
+      "y": 9,
+      "diameter": 8,
+      "id": "47612fe7-328f-432f-812d-566575a45a4d"
+    },
+    {
+      "type": "round_hole",
+      "x": 76,
+      "y": 38,
+      "diameter": 8,
+      "id": "f44356ed-4b1c-4224-bb7f-7a0b02d11902"
+    },
+    {
+      "type": "rect_cutout",
+      "x": -33,
+      "y": 30.5,
+      "width": 27.5,
+      "height": 21,
+      "id": "da906a5e-7d5d-472a-81c1-cb29c1b213a9"
+    },
+    {
+      "type": "rect_cutout",
+      "x": -27.5,
+      "y": 9,
+      "width": 39.75,
+      "height": 14,
+      "id": "c22b2acc-d763-4837-a344-bdea7b9b9dea"
+    }
+  ]
+}

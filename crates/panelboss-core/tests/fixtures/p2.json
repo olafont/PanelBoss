@@ -1,0 +1,71 @@
+{
+  "spec": "eurorack_3u",
+  "width": 40.64,
+  "height": 128.5,
+  "features": [
+    {
+      "type": "text_label",
+      "x": 20,
+      "y": 35.5,
+      "text": "Label",
+      "fontSize": 7.5,
+      "id": "457f873a-184e-406d-b091-8d3f7ff354f2"
+    },
+    {
+      "type": "round_hole",
+      "x": 20.32,
+      "y": 64.25,
+      "diameter": 9.75,
+      "id": "aec069d5-a027-4ed7-a918-92ad158117b2"
+    },
+    {
+      "id": "3967fc20-855e-4b6d-9f8f-1804238b1dad",
+      "type": "mounting_hole",
+      "x": 7.5,
+      "y": 3,
+      "diameter": 3.2
+    },
+    {
+      "id": "20781a51-d828-4cb5-8e58-48b6d136f184",
+      "type": "mounting_hole",
+      "x": 7.5,
+      "y": 125.5,
+      "diameter": 3.2
+    },
+    {
+      "id": "1297f291-4097-464e-bcd7-696c400b5090",
+      "type": "mounting_hole",
+      "x": 33.14,
+      "y": 3,
+      "diameter": 3.2
+    },
+    {
+      "id": "665d8b78-4dad-4292-a79d-a5e60057f94f",
+      "type": "mounting_hole",
+      "x": 33.14,
+      "y": 125.5,
+      "diameter": 3.2
+    },
+    {
+      "type": "gauge",
+      "x": 20,
+      "y": 64.25,
+      "shape": "round",
+      "radius": 15,
+      "startAngle": -135,
+      "endAngle": 135,
+      "tickCount": 10,
+      "tickLength": 4,
+      "subTickCount": 4,
+      "subTickLength": 2,
+      "baseline": true,
+      "labeling": true,
+      "labelInitial": 0,
+      "labelIncrement": 1,
+      "labelSpacing": 2,
+      "labelFontSize": 2.5,
+      "labelRotate": false,
+      "id": "d8bd5e59-91b4-46cf-993a-576e07012510"
+    }
+  ]
+}

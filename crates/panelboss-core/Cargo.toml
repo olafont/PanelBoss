@@ -1,0 +1,17 @@
+[package]
+name = "panelboss-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "PanelBoss panel model, document state, and SVG/DXF/STEP exporters"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+# float_roundtrip: a saved dimension must load back as exactly the same number.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+uuid = { version = "1", features = ["v4"] }
+
+# In a browser, feature ids are drawn from the browser's random source.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+uuid = { version = "1", features = ["v4", "js"] }

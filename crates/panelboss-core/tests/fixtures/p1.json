@@ -1,0 +1,77 @@
+{
+  "spec": "eurorack_3u",
+  "width": 40.64,
+  "height": 128.5,
+  "features": [
+    {
+      "id": "7d51b90d-be26-4f20-9187-7ada6b6bceef",
+      "type": "mounting_hole",
+      "x": 7.5,
+      "y": 3,
+      "diameter": 3.2
+    },
+    {
+      "id": "cbf2e7ef-d033-4496-a26c-6c8587c6f6df",
+      "type": "mounting_hole",
+      "x": 7.5,
+      "y": 125.5,
+      "diameter": 3.2
+    },
+    {
+      "id": "64a894cb-794e-41a8-8765-eea8b4511f88",
+      "type": "mounting_hole",
+      "x": 33.14,
+      "y": 3,
+      "diameter": 3.2
+    },
+    {
+      "id": "14ec62d5-7bc1-4845-b92a-639c9bf1f8be",
+      "type": "mounting_hole",
+      "x": 33.14,
+      "y": 125.5,
+      "diameter": 3.2
+    },
+    {
+      "type": "round_hole",
+      "x": 19.5,
+      "y": 25,
+      "diameter": 6.35,
+      "id": "a56d0819-896e-4e86-9faa-6996ea3d99c7"
+    },
+    {
+      "type": "round_hole",
+      "x": 19.5,
+      "y": 39.5,
+      "diameter": 6.35,
+      "id": "164e3036-974a-4567-9334-b9e7546cb73d"
+    },
+    {
+      "type": "round_hole",
+      "x": 19.5,
+      "y": 54.5,
+      "diameter": 6.35,
+      "id": "a403f33c-12b2-4c6d-811c-9474e449c7b2"
+    },
+    {
+      "type": "round_hole",
+      "x": 19.5,
+      "y": 68.5,
+      "diameter": 6.35,
+      "id": "0c55ecee-deb0-4126-ab3b-bd9e9c776a31"
+    },
+    {
+      "type": "round_hole",
+      "x": 19.5,
+      "y": 85.5,
+      "diameter": 6.35,
+      "id": "ceb108ad-13e1-4989-a019-3ecc0eddc79e"
+    },
+    {
+      "type": "round_hole",
+      "x": 19.5,
+      "y": 97.5,
+      "diameter": 6.35,
+      "id": "366c8949-9966-47d6-bef9-e88e38f8d963"
+    }
+  ]
+}

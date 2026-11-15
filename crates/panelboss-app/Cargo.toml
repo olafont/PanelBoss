@@ -1,0 +1,34 @@
+[package]
+name = "panelboss-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "PanelBoss desktop app"
+
+[[bin]]
+name = "panelboss"
+path = "src/main.rs"
+
+[dependencies]
+panelboss-core = { path = "../panelboss-core" }
+eframe = { version = "0.37", features = ["persistence"] }
+
+# Only for the macOS event-loop option in main.rs; must be the winit that eframe uses.
+[target.'cfg(target_os = "macos")'.dependencies]
+winit = { version = "0.30", default-features = false }
+# The menu bar (menu.rs).
+muda = { version = "0.17", default-features = false }
+# One AppKit setting muda does not cover: no window tabs.
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSWindow", "NSResponder"] }
+
+# Native file dialogs. The browser build uses the browser's own (web_files.js).
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rfd = "0.18"
+
+# The browser build (see index.html).
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
