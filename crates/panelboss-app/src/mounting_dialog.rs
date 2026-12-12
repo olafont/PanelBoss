@@ -2,14 +2,12 @@
 //! against the standard, finding by finding, with a verdict and a button
 //! that fixes what is wrong.
 
-use eframe::egui::{self, vec2, Color32, Sense};
+use eframe::egui::{self, vec2, Sense};
 use panelboss_core::checks::{mounting_report, Severity};
 
 use crate::app::{App, Tool};
-use crate::canvas::severity_color;
-
-/// Green for a finding that follows the standard.
-const OK_COLOR: Color32 = Color32::from_rgb(0x4c, 0xb8, 0x6b);
+use crate::theme;
+use crate::ui::{dialog_button, dialog_heading, note, severity_ink, tip};
 
 impl App {
     pub(crate) fn mounting_dialog_ui(&mut self, ctx: &egui::Context) {
@@ -18,14 +16,16 @@ impl App {
         }
         // Recomputed every frame, so it is never stale.
         let report = mounting_report(&self.doc.panel);
-        let problem_color = severity_color(Severity::Warning);
 
         let mut select: Option<String> = None;
         let mut fix = false;
         let modal = egui::Modal::new(egui::Id::unique("mounting_dialog")).show(ctx, |ui| {
             ui.set_width(440.0);
+            // Green for what follows the standard, amber for what does not.
+            let ok_color = theme::of(ui).ok;
+            let problem_color = severity_ink(ui, Severity::Warning);
             let Some(standard) = report.standard else {
-                ui.strong("Mounting check");
+                dialog_heading(ui, "Mounting check");
                 ui.separator();
                 ui.label(
                     "Custom panels follow no standard, so there is nothing to check the \
@@ -33,16 +33,16 @@ impl App {
                 );
                 ui.add_space(10.0);
                 return ui
-                    .vertical_centered(|ui| ui.button("Close").clicked())
+                    .vertical_centered(|ui| dialog_button(ui, "Close").clicked())
                     .inner;
             };
 
-            ui.strong(format!("Mounting check — {standard}"));
+            dialog_heading(ui, &format!("Mounting check — {standard}"));
             ui.separator();
 
             let problems = report.problems().count();
             if report.passes() {
-                ui.colored_label(OK_COLOR, "Pass: the mounting holes follow the standard.");
+                ui.colored_label(ok_color, "Pass: the mounting holes follow the standard.");
             } else {
                 ui.colored_label(
                     problem_color,
@@ -65,7 +65,7 @@ impl App {
                     for finding in ordered {
                         ui.horizontal_top(|ui| {
                             let (dot, _) = ui.allocate_exact_size(vec2(10.0, 16.0), Sense::hover());
-                            let color = if finding.ok { OK_COLOR } else { problem_color };
+                            let color = if finding.ok { ok_color } else { problem_color };
                             ui.painter().circle_filled(dot.center(), 3.5, color);
 
                             let text = egui::RichText::new(&finding.message);
@@ -74,7 +74,7 @@ impl App {
                                 Some(id) => {
                                     let label =
                                         ui.add(egui::Label::new(text).wrap().sense(Sense::click()));
-                                    if label.on_hover_text("Click to select").clicked() {
+                                    if tip(label, "Click to select").clicked() {
                                         select = Some(id.clone());
                                     }
                                 }
@@ -90,18 +90,17 @@ impl App {
             if !self.mounting_fixes.is_empty() {
                 ui.add_space(6.0);
                 ui.separator();
-                ui.strong("Fixed:");
+                ui.label(egui::RichText::new("Fixed").font(theme::medium(theme::MEDIUM)));
                 for change in &self.mounting_fixes {
                     ui.add(egui::Label::new(change).wrap());
                 }
-                ui.weak(format!(
-                    "Undo with {} to take all of it back.",
-                    ui.ctx().format_shortcut(&crate::app::shortcuts::UNDO)
-                ));
+                let undo = ui.ctx().format_shortcut(&crate::app::shortcuts::UNDO);
+                note(ui, &format!("Undo with {undo} to take all of it back."));
             }
 
             ui.add_space(6.0);
-            ui.weak(
+            note(
+                ui,
                 "Checked: each hole or slot is where the rail or rack post has a thread, \
                  the screw fits through it, and each rail or post has enough of them.",
             );
@@ -115,12 +114,12 @@ impl App {
                     };
                     let hint = "Move misplaced holes to the nearest standard position, widen \
                                 holes too small for the screw, and add the missing ones";
-                    if ui.button(label).on_hover_text(hint).clicked() {
+                    if tip(ui.button(label), hint).clicked() {
                         fix = true;
                     }
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.button("Close").clicked()
+                    dialog_button(ui, "Close").clicked()
                 })
                 .inner
             })

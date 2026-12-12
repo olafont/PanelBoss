@@ -44,12 +44,12 @@ File handling differs by browser; see [The browser version](docs/MANUAL.md#the-b
 
 ## A first panel
 
-1. In the **Panel** section on the right, pick a format and, for Eurorack, a width in HP.
-2. Click **Auto mounting → Holes** (or **Slots**) to place the mounting holes where the standard puts them.
-3. Press `H`, choose a diameter on the left, and click on the panel to place holes for jacks, pots and LEDs.
+1. In **Properties** on the right, pick a format and, for Eurorack, a width in HP.
+2. In the ribbon, click **Auto Holes** (or **Auto Slots**) to place the mounting holes where the standard puts them.
+3. Press `H`, choose a diameter in Properties, and click on the panel to place holes for jacks, pots and LEDs.
 4. Press `R` and drag to draw a rectangular cutout; press `T` to add a label; press `G` to add a gauge scale.
-5. Watch the **Checks** list on the right. Click an entry to select the feature it is about.
-6. Save with `⌘S`, then use **Export** in the header to write the fabrication file.
+5. Watch **Checks** at the bottom. Click it to list the problems, and click one to select the feature it is about.
+6. Save with `⌘S`, then pick a format in the ribbon's **Export** tab to write the fabrication file.
 
 ## What it does
 
@@ -92,6 +92,8 @@ After an intended change to exporter output, regenerate the reference files and 
 ```bash
 UPDATE_SNAPSHOTS=1 cargo test -p panelboss-core --test golden --test slots
 ```
+
+The interface is set in IBM Plex Sans and IBM Plex Mono, bundled in `crates/panelboss-app/assets/fonts/ibm-plex` under the SIL Open Font License 1.1 (see `OFL.txt` there).
 
 The app icon is drawn in `crates/panelboss-app/assets/icon.svg`. After editing it, render `icon.png` at 1024 × 1024 with a transparent background, using a renderer that supports SVG gradients and patterns (a browser does; ImageMagick's built-in one does not).
 

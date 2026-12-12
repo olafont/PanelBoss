@@ -43,15 +43,19 @@ impl App {
 
         let modal = egui::Modal::new(egui::Id::unique("gauge_dialog")).show(ctx, |ui| {
             ui.set_width(400.0);
-            ui.strong(if dialog.editing.is_some() {
-                "Edit scale:"
-            } else {
-                "Create new scale:"
-            });
+            crate::ui::dialog_heading(
+                ui,
+                if dialog.editing.is_some() {
+                    "Edit scale"
+                } else {
+                    "Create new scale"
+                },
+            );
             ui.separator();
             form_ui(ui, &mut dialog.form);
             ui.add_space(6.0);
-            ui.weak(
+            crate::ui::note(
+                ui,
                 "To change the scale properties afterwards, select the scale and \
                  choose the Gauge tool again (G).",
             );
@@ -59,10 +63,10 @@ impl App {
 
             let mut outcome = None;
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.button("   OK   ").clicked() {
+                if crate::ui::dialog_button(ui, "OK").clicked() {
                     outcome = Some(Outcome::Commit);
                 }
-                if ui.button("Cancel").clicked() {
+                if crate::ui::dialog_button(ui, "Cancel").clicked() {
                     outcome = Some(Outcome::Cancel);
                 }
             });

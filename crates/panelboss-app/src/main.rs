@@ -3,24 +3,41 @@
 
 mod app;
 mod canvas;
+mod commands;
 mod files;
 mod gauge_dialog;
+mod icons;
 #[cfg(target_os = "macos")]
 mod menu;
 mod mounting_dialog;
-mod panels;
+mod theme;
+mod ui;
+
+/// The app icon, drawn in `assets/icon.svg` and rendered to `assets/icon.png`.
+#[cfg(not(target_arch = "wasm32"))]
+pub const ICON_PNG: &[u8] = include_bytes!("../assets/icon.png");
 
 #[cfg(not(target_arch = "wasm32"))]
 use eframe::egui;
 
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_title("PanelBoss")
+        .with_inner_size([1280.0, 860.0])
+        .with_min_inner_size([900.0, 560.0])
+        .with_icon(app_icon());
+    // The app draws its own bar in place of the title bar. On macOS the
+    // content runs under a transparent title bar, which keeps the traffic
+    // lights; elsewhere the OS frame stays.
+    if cfg!(target_os = "macos") {
+        viewport = viewport
+            .with_fullsize_content_view(true)
+            .with_title_shown(false)
+            .with_titlebar_shown(false);
+    }
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title("PanelBoss")
-            .with_inner_size([1280.0, 860.0])
-            .with_min_inner_size([760.0, 480.0])
-            .with_icon(app_icon()),
+        viewport,
         event_loop_builder: Some(Box::new(configure_event_loop)),
         ..Default::default()
     };
@@ -61,8 +78,7 @@ fn main() {
 /// Shown in the Dock on macOS and on the window and taskbar elsewhere.
 #[cfg(not(target_arch = "wasm32"))]
 fn app_icon() -> egui::IconData {
-    eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon.png"))
-        .expect("the bundled icon is a valid PNG")
+    eframe::icon_data::from_png_bytes(ICON_PNG).expect("the bundled icon is a valid PNG")
 }
 
 /// On macOS, winit's default menu bar has a Quit item that terminates the

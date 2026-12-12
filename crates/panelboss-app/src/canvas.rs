@@ -18,8 +18,10 @@ use panelboss_core::{Feature, Gauge, GaugeShape, TextLabel};
 
 use crate::app::{App, Tool};
 
-/// Gap between the canvas corner and the panel origin at zero pan.
-const PADDING: f32 = 40.0;
+/// Gap between the cards and the panel at zero pan.
+const PADDING: f32 = 30.0;
+/// Space kept around the panel when it is fitted to the view.
+pub const FIT_MARGIN: f32 = 28.0;
 const ANCHOR_PX: f32 = 7.0;
 /// How close (in screen points) the cursor must be to an edge or feature centre to snap to it.
 const SNAP_PX: f32 = 10.0;
@@ -27,10 +29,15 @@ const SNAP_PX: f32 = 10.0;
 const HIT_TOLERANCE: f32 = 7.0;
 /// Slack around resize handles; smaller, so a handle doesn't swallow a small hole.
 const ANCHOR_TOLERANCE: f32 = 4.0;
-const MIN_ZOOM: f32 = 0.1;
-const MAX_ZOOM: f32 = 20.0;
+pub const MIN_ZOOM: f32 = 0.1;
+pub const MAX_ZOOM: f32 = 20.0;
 
-const ACCENT: Color32 = Color32::from_rgb(0x4a, 0x9e, 0xff);
+/// The interface's one blue, in the shade made for dark surfaces: the panel
+/// is drawn dark in both themes.
+fn accent() -> Color32 {
+    crate::theme::palette(true).accent
+}
+
 const CUT_FILL: Color32 = Color32::from_rgb(0x08, 0x08, 0x08);
 const CUT_STROKE: Color32 = Color32::from_rgb(0x77, 0x77, 0x77);
 const PANEL_FILL: Color32 = Color32::from_rgb(0x1e, 0x1e, 0x1e);
@@ -148,8 +155,10 @@ pub struct CanvasState {
     snap_hint: (Option<f64>, Option<f64>),
     /// Space-drag panning: (pan, pointer position) when it started.
     pan_drag: Option<(Vec2, Pos2)>,
-    /// Cursor position in mm, for the readout.
-    cursor_mm: Option<(f64, f64)>,
+    /// Cursor position in mm, for the readout in the bottom bar.
+    pub(crate) cursor_mm: Option<(f64, f64)>,
+    /// Whether the pointer is over the panel view, not over a card.
+    pub(crate) hovered: bool,
 }
 
 // ---------------------------------------------------------------------------
@@ -289,10 +298,20 @@ fn feature_contains(f: &Feature, p: Pos2, xf: Xf, measure: Measure) -> bool {
 // Interaction
 // ---------------------------------------------------------------------------
 
+/// Where the panel's top-left corner sits at zero pan: clear of the ribbon
+/// above and the browser at the left.
+pub fn home(canvas: Rect) -> Pos2 {
+    canvas.min
+        + vec2(
+            crate::ui::GAP + crate::ui::PANEL_W + PADDING,
+            crate::ui::VIEW_INSET_TOP + PADDING,
+        )
+}
+
 impl App {
     fn xf(&self, canvas: Rect) -> Xf {
         Xf {
-            origin: canvas.min + vec2(PADDING, PADDING) + self.view.pan,
+            origin: home(canvas) + self.view.pan,
             scale: DEFAULT_SCALE as f32 * self.view.zoom,
         }
     }
@@ -548,7 +567,7 @@ impl App {
             if zoom_delta != 1.0 {
                 if let Some(p) = pointer {
                     // Keep the mm point under the cursor fixed.
-                    let anchor = p - rect.min - vec2(PADDING, PADDING);
+                    let anchor = p - home(rect);
                     let old = self.view.zoom;
                     self.view.zoom = (old * zoom_delta).clamp(MIN_ZOOM, MAX_ZOOM);
                     self.view.pan = anchor - (anchor - self.view.pan) * (self.view.zoom / old);
@@ -608,6 +627,7 @@ impl App {
 
         // Pan or zoom may have changed above; paint with the current view.
         self.paint(&painter, rect, self.xf(rect), ui.visuals().dark_mode);
+        self.canvas.hovered = hovered;
     }
 
     // -----------------------------------------------------------------------
@@ -615,22 +635,21 @@ impl App {
     // -----------------------------------------------------------------------
 
     fn paint(&self, painter: &Painter, rect: Rect, xf: Xf, dark: bool) {
-        let background = if dark {
-            Color32::from_rgb(0x14, 0x14, 0x14)
-        } else {
-            Color32::from_rgb(0x76, 0x6f, 0x6f)
-        };
-        painter.rect_filled(rect, 0.0, background);
+        painter.rect_filled(rect, 0.0, crate::theme::palette(dark).view);
 
         let panel = &self.doc.panel;
         let panel_rect =
             Rect::from_min_size(xf.origin, vec2(xf.len(panel.width), xf.len(panel.height)));
         painter.rect_filled(panel_rect, 0.0, PANEL_FILL);
-        paint_grid(painter, rect, panel_rect, xf);
-        for zone in panel.spec.keep_out_zones(panel.width, panel.height) {
-            paint_zone(painter, &zone, xf);
+        if self.guides.grid {
+            paint_grid(painter, rect, panel_rect, xf);
         }
-        if panel.spec.is_eurorack() {
+        if self.guides.rails {
+            for zone in panel.spec.keep_out_zones(panel.width, panel.height) {
+                paint_zone(painter, &zone, xf);
+            }
+        }
+        if self.guides.hp_ticks && panel.spec.is_eurorack() {
             paint_hp_ticks(painter, panel_rect, xf);
         }
         painter.rect_stroke(
@@ -645,7 +664,7 @@ impl App {
         for f in &panel.features {
             paint_feature(painter, f, xf, selected == Some(f.id()));
             match flagged.get(f.id()) {
-                Some(&severity) if severity != Severity::Info => {
+                Some(&severity) if severity != Severity::Info && self.guides.markers => {
                     paint_issue_marker(painter, f, xf, severity_color(severity));
                 }
                 _ => {}
@@ -653,7 +672,7 @@ impl App {
         }
 
         // Snap guides
-        let guide = Stroke::new(1.0, Color32::from_rgba_unmultiplied(51, 153, 255, 140));
+        let guide = Stroke::new(1.0, accent().gamma_multiply(0.6));
         if let Some(x) = self.canvas.snap_hint.0 {
             let px = xf.to_screen(x, 0.0).x;
             let ends = [
@@ -675,11 +694,7 @@ impl App {
         if let Some(d) = self.canvas.rect_draft {
             let draft = Rect::from_two_pos(xf.to_screen(d.x1, d.y1), xf.to_screen(d.x2, d.y2));
             if draft.width() >= 1.0 && draft.height() >= 1.0 {
-                painter.rect_filled(
-                    draft,
-                    0.0,
-                    Color32::from_rgba_unmultiplied(74, 153, 255, 20),
-                );
+                painter.rect_filled(draft, 0.0, accent().gamma_multiply(0.1));
                 let outline = [
                     draft.left_top(),
                     draft.right_top(),
@@ -689,26 +704,11 @@ impl App {
                 ];
                 painter.extend(Shape::dashed_line(
                     &outline,
-                    Stroke::new(1.0, ACCENT),
+                    Stroke::new(1.0, accent()),
                     4.0,
                     3.0,
                 ));
             }
-        }
-
-        // Cursor position readout
-        if let Some((x, y)) = self.canvas.cursor_mm {
-            painter.text(
-                rect.right_bottom() - vec2(12.0, 10.0),
-                Align2::RIGHT_BOTTOM,
-                format!("{x:.1} × {y:.1} mm"),
-                FontId::monospace(11.0),
-                if dark {
-                    Color32::from_gray(0x70)
-                } else {
-                    Color32::from_gray(0x30)
-                },
-            );
         }
     }
 }
@@ -778,7 +778,7 @@ fn paint_zone(painter: &Painter, zone: &Zone, xf: Xf) {
             rect.center(),
             Align2::CENTER_CENTER,
             zone.kind.label(),
-            FontId::proportional(10.0),
+            crate::theme::regular(crate::theme::VERY_SMALL),
             Color32::from_rgba_unmultiplied(240, 168, 50, 110),
         );
     }
@@ -855,7 +855,7 @@ fn paint_anchor(painter: &Painter, at: Pos2) {
     painter.rect(
         handle,
         0.0,
-        ACCENT,
+        accent(),
         Stroke::new(1.0, Color32::WHITE),
         StrokeKind::Middle,
     );
@@ -863,7 +863,7 @@ fn paint_anchor(painter: &Painter, at: Pos2) {
 
 fn paint_feature(painter: &Painter, f: &Feature, xf: Xf, selected: bool) {
     let outline = if selected {
-        Stroke::new(2.0, ACCENT)
+        Stroke::new(2.0, accent())
     } else {
         Stroke::new(1.0, CUT_STROKE)
     };
@@ -901,7 +901,7 @@ fn paint_feature(painter: &Painter, f: &Feature, xf: Xf, selected: bool) {
             painter.rect(rect, 0.0, CUT_FILL, outline, StrokeKind::Middle);
         }
         Feature::TextLabel(t) => {
-            let color = if selected { ACCENT } else { LABEL_COLOR };
+            let color = if selected { accent() } else { LABEL_COLOR };
             let galley = painter.layout_no_wrap(
                 t.text.clone(),
                 FontId::monospace(font_px(t.font_size, xf.scale)),
@@ -934,7 +934,7 @@ fn paint_feature(painter: &Painter, f: &Feature, xf: Xf, selected: bool) {
 fn paint_gauge(painter: &Painter, g: &Gauge, xf: Xf, selected: bool) {
     let c = &g.config;
     let centre = xf.to_screen(g.x, g.y);
-    let color = if selected { ACCENT } else { GAUGE_COLOR };
+    let color = if selected { accent() } else { GAUGE_COLOR };
     let major = Stroke::new(0.8, color);
     let minor = Stroke::new(0.8 * 0.65, color);
     let font = FontId::monospace(font_px(c.label_font_size, xf.scale));

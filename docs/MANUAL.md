@@ -23,23 +23,28 @@ PanelBoss is a tool for designing front panels for Eurorack modules and 19" rack
 
 ## The window
 
-- **Header** (top): Open, Save and Save As…, the document name and panel size, Undo and Redo, the Light / Dark switch, zoom controls and Export.
-- **Tools** (left): the seven tools, each with its key. The active tool's options, such as hole diameter presets, appear below the list.
-- **Canvas** (centre): the panel, drawn at real-world scale in millimetres. The shaded strips show where the panel sits over the rails or rack posts, where nothing with a body behind the panel can go.
-- **Panel** (right, top): the panel format, width and height, the feature count, and the Auto mounting and Check mounting buttons.
-- **Properties** (right, middle): the position and size of the selected feature.
-- **Checks** (right, bottom): the list of problems found in the current design.
+The panel you are designing fills the window, drawn at real-world scale in millimetres. Everything else floats over it as cards.
+
+- **Window bar** (the dark strip at the top): the Home button, which fits the panel in the view; the **File** and **Help** menus; Save, Undo and Redo; the document's tab, with a `*` while it has unsaved changes, a × to close it and a + for a new panel; at the right, the theme switch, About and the version.
+- **Ribbon** (under the bar): every command, in four tabs. **Panel** holds the tools and the mounting commands, **Inspect** the checks and the guides, **Export** the file formats and the project commands, **View** zoom, panels and theme. Click a group's name (`Create ⌄`) for its less used commands. **Search commands** at the right finds any command by name (`⌘K`).
+- **Browser** (left): the panel as a tree. **Guides** lists the grid, the rail strips, the HP ticks and the check marks, each with an eye to show or hide it. **Features** lists everything you have placed: click a row to select that feature. A coloured dot marks a feature that fails a check.
+- **Properties** (right): the panel's format and size, the options of the active tool, and the position and size of the selected feature.
+- **Checks** (bottom): the number of errors and warnings and the most serious one. Click it to see them all. The pointer's position in millimetres is at the right.
+- **View toolbar** (above the bottom bar): zoom out, the zoom level, zoom in, fit, actual size, display options, and buttons that show or hide the Browser and Properties.
+- **Orientation** (top right of the view): X runs to the right and Y down, from the panel's top-left corner.
+
+Drag the Browser or Properties by the grip (⠿) in its header to move it, fold it with the ⌃, or use `…` for its options. **Reset Panels** in the View tab puts them back. The shaded strips on the panel show where it sits over the rails or rack posts, where nothing with a body behind the panel can go.
 
 A feature is anything you place on the panel: a hole, a mounting slot, a cutout, a label or a gauge scale.
 
 ## A first panel
 
-1. In the **Panel** section, pick a format with **Spec** and, for Eurorack, a width in HP.
-2. Click **Auto mounting → Holes** (or **Slots**) to place the mounting holes where the standard puts them.
-3. Press `H`, choose a diameter on the left, and click on the panel to place holes for jacks, pots and LEDs.
+1. In **Properties**, pick a **Format** and, for Eurorack, a width in HP.
+2. In the ribbon's **Panel** tab, click **Auto Holes** (or **Auto Slots**) to place the mounting holes where the standard puts them.
+3. Press `H`, choose a diameter in **Properties**, and click on the panel to place holes for jacks, pots and LEDs.
 4. Press `R` and drag to draw a rectangular cutout. Press `T` to add a label. Press `G` to add a gauge scale.
-5. Watch the **Checks** list. Click an entry to select the feature it is about.
-6. Save with `⌘S`, then use **Export** in the header to write the fabrication file.
+5. Watch **Checks** at the bottom. Click it to list the problems, and click one to select the feature it is about.
+6. Save with `⌘S`, then pick a format in the ribbon's **Export** tab to write the fabrication file.
 
 ## Panel formats
 
@@ -101,7 +106,7 @@ To change a gauge, select it and press `G` again.
 
 ### Auto mounting
 
-**Auto mounting → Holes** or **Slots** replaces the existing mounting holes and slots with new ones at the standard positions for the panel format.
+**Auto Holes** or **Auto Slots**, in the ribbon's Panel tab, replaces the existing mounting holes and slots with new ones at the standard positions for the panel format.
 
 On Eurorack it places four from 6 HP, one near each corner, and two on narrower panels. Doepfer only asks for four from 10 HP, but a panel held on one side can twist. On a 19" rack panel it places two on each post for every rack unit of height. On a Custom panel, which has no standard, it places 3 mm holes 5 mm in from each corner.
 
@@ -109,7 +114,7 @@ Slots give the panel sideways play, which helps when it sits between neighbours 
 
 ### Check mounting
 
-**Check mounting** opens a report on the mounting holes and slots, measured against the panel format's standard, with a pass or fail verdict. It shows:
+**Check Mounting**, in the ribbon, opens a report on the mounting holes and slots, measured against the panel format's standard, with a pass or fail verdict. It shows:
 
 - for each hole or slot, whether it is where the rail or rack post has a thread, and whether the screw fits through it;
 - for each rail or post, whether it has enough of them: on Eurorack, one per rail below 10 HP and two from 10 HP; on a 19" rack, two per post.
@@ -131,7 +136,7 @@ A Custom panel has no standard, so there is nothing to check or fix.
 
 ## Checks
 
-The **Checks** list is recomputed as you work. It flags:
+The checks are recomputed as you work, and shown in the **Checks** bar at the bottom. They flag:
 
 - cuts that are outside the panel or cross its edge
 - cuts that overlap, or leave less than 0.7 mm of material between them or to the edge
@@ -157,23 +162,24 @@ For a position off the grid, type it in the Properties panel or nudge with `Shif
 | Pan | Two-finger scroll (trackpad) or mouse wheel |
 | Pan by dragging | Hold `Space`, then drag |
 | Zoom | Pinch (trackpad) or `⌘` / `Ctrl` + scroll |
-| Zoom in steps | **−** and **+** in the header |
-| Reset view | **1:1** in the header |
+| Zoom in steps | The magnifiers in the view toolbar |
+| Fit the panel in the view | Home, or **Fit** in the view toolbar |
+| Actual size | **1:1** in the view toolbar |
 
 ## Files
 
-Projects are JSON files. **Open**, **Save** and **Save As…** are in the header and, on macOS, in the File menu.
+Projects are JSON files. **New**, **Open**, **Save** and **Save As…** are in the **File** menu of the window bar and in the ribbon's Export tab.
 
 - A `*` after the document name means there are unsaved changes.
-- Opening another project, closing the window or quitting with unsaved changes asks whether to save first.
+- Starting a new panel, opening another project, closing the window or quitting with unsaved changes asks whether to save first.
 - A new document is called `untitledPanel`. The name follows the file you open or save to, and is the default file name for exports.
-- The **Light** / **Dark** button switches theme. The app follows the system theme until you pick one, then remembers your choice and the window placement.
+- The sun or moon at the right of the window bar switches theme. The app follows the system theme until you pick one, then remembers your choice and the window placement. **System** in the View tab goes back to following the system.
 
 To open a project from the command line, pass its path: `panelboss panel.json`.
 
 ## Export
 
-**Export** in the header writes a fabrication file:
+The **Export** tab of the ribbon writes a fabrication file:
 
 | Format | Use | Contents |
 |---|---|---|
@@ -199,7 +205,6 @@ PanelBoss can also run in a web browser (see the README for how to build it). It
 
 - In Chrome and Edge, Open, Save and Export use the system file dialogs, and Save writes back to the file you opened or last saved to.
 - Safari and Firefox do not let web pages do that. There, Open uses the browser's file chooser, and Save and Export download the file to your downloads folder.
-- There is no menu bar.
 - Closing the tab does not ask about unsaved changes.
 
 ## Keyboard shortcuts
@@ -209,9 +214,11 @@ PanelBoss can also run in a web browser (see the README for how to build it). It
 | `V` `H` `R` `M` `S` `T` `G` | Activate tool |
 | `⌘Z` / `Ctrl+Z` | Undo (50 steps) |
 | `⌘⇧Z` / `Ctrl+Y` | Redo |
+| `⌘N` / `Ctrl+N` | New panel |
 | `⌘O` / `Ctrl+O` | Open project |
 | `⌘S` / `Ctrl+S` | Save project |
 | `⌘⇧S` / `Ctrl+Shift+S` | Save project as… |
+| `⌘K` / `Ctrl+K` | Search commands |
 | `⌘Q` / `Ctrl+Q` | Quit |
 | `Delete` / `Backspace` | Delete selected feature |
 | Arrow keys | Move selected feature by 0.5 mm |
@@ -221,7 +228,7 @@ PanelBoss can also run in a web browser (see the README for how to build it). It
 
 Tool keys, undo and the arrow keys stand down while you are typing in a text field.
 
-On macOS the same commands are in the menu bar: **PanelBoss** (About, Hide, Quit), **File** (Open, Save, Save As, Export), **Edit** (Undo, Redo, Delete Selected), **Panel** (Auto Mounting, Check Mounting), **View** (zoom) and **Window**.
+On macOS the same commands are also in the system menu bar: **PanelBoss** (About, Hide, Quit), **File** (New, Open, Save, Save As, Export), **Edit** (Undo, Redo, Delete Selected), **Panel** (Auto Mounting, Check Mounting), **View** (zoom, panels) and **Window**.
 
 ## Project file format
 

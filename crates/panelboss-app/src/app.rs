@@ -2,16 +2,19 @@
 
 use std::path::PathBuf;
 
-use eframe::egui::{self, Key, KeyboardShortcut, Modifiers, Vec2};
+use eframe::egui::{self, Key, KeyboardShortcut, Modifiers, Rect, Vec2};
 use panelboss_core::checks::{self, Issue};
-use panelboss_core::{Document, GaugeConfig, MountingStyle, Panel};
+use panelboss_core::{Document, Feature, GaugeConfig, MountingStyle, Panel};
 
 use crate::canvas::CanvasState;
 use crate::files::ExportFormat;
 use crate::gauge_dialog::GaugeDialog;
+use crate::ui::Chrome;
 
 pub const APP_NAME: &str = "PanelBoss";
 pub const DEFAULT_DOC_NAME: &str = "untitledPanel";
+/// One click of a zoom button multiplies or divides the zoom by this.
+const ZOOM_STEP: f32 = 1.25;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tool {
@@ -82,6 +85,7 @@ impl Default for View {
 /// open while egui's input or layout state is borrowed.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Action {
+    New,
     Open,
     Save,
     SaveAs,
@@ -103,13 +107,81 @@ pub enum Action {
     ZoomIn,
     ZoomOut,
     ResetView,
+    /// Zoom and pan so the whole panel shows between the cards.
+    Fit,
+    /// `None` follows the system theme.
+    SetTheme(Option<egui::Theme>),
+    ToggleBrowser,
+    ToggleProperties,
+    /// Put the floating panels back where they start.
+    ResetPanels,
+    ToggleGuide(Guide),
+    SearchCommands,
+    About,
     Quit,
+}
+
+/// Something drawn over the panel to help, which can be hidden.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Guide {
+    Grid,
+    /// The strips that sit over the rails or rack posts.
+    Rails,
+    HpTicks,
+    /// Marks on the features that fail a check.
+    Markers,
+}
+
+impl Guide {
+    pub const ALL: [Guide; 4] = [Guide::Grid, Guide::Rails, Guide::HpTicks, Guide::Markers];
+}
+
+/// Which guides are shown.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Guides {
+    pub grid: bool,
+    pub rails: bool,
+    pub hp_ticks: bool,
+    pub markers: bool,
+}
+
+impl Default for Guides {
+    fn default() -> Self {
+        Self {
+            grid: true,
+            rails: true,
+            hp_ticks: true,
+            markers: true,
+        }
+    }
+}
+
+impl Guides {
+    pub fn shown(self, guide: Guide) -> bool {
+        match guide {
+            Guide::Grid => self.grid,
+            Guide::Rails => self.rails,
+            Guide::HpTicks => self.hp_ticks,
+            Guide::Markers => self.markers,
+        }
+    }
+
+    pub fn toggle(&mut self, guide: Guide) {
+        let flag = match guide {
+            Guide::Grid => &mut self.grid,
+            Guide::Rails => &mut self.rails,
+            Guide::HpTicks => &mut self.hp_ticks,
+            Guide::Markers => &mut self.markers,
+        };
+        *flag = !*flag;
+    }
 }
 
 /// Something that would discard the current panel, held back while the
 /// "save changes?" dialog is showing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Pending {
+    New,
     Open,
     Quit,
 }
@@ -117,6 +189,8 @@ pub enum Pending {
 pub mod shortcuts {
     use super::*;
 
+    pub const NEW: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::N);
+    pub const SEARCH: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::K);
     pub const OPEN: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::O);
     pub const SAVE: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::S);
     pub const SAVE_AS: KeyboardShortcut =
@@ -144,6 +218,13 @@ pub struct App {
     pub gauge_defaults: GaugeConfig,
     pub gauge_dialog: Option<GaugeDialog>,
     pub canvas: CanvasState,
+    pub guides: Guides,
+    /// State of the window's chrome: panels, ribbon tab, command search.
+    pub chrome: Chrome,
+    /// What the chrome asked for this frame; run once the frame is drawn.
+    pub queued: Vec<Action>,
+    /// The main view: everything under the window bar.
+    pub view_rect: Rect,
     /// Message for the error dialog, if one is showing.
     pub error: Option<String>,
     /// Design-rule check results for the panel as it stood at the start of the frame.
@@ -214,6 +295,10 @@ impl Default for App {
             gauge_defaults: GaugeConfig::default(),
             gauge_dialog: None,
             canvas: CanvasState::default(),
+            guides: Guides::default(),
+            chrome: Chrome::default(),
+            queued: Vec::new(),
+            view_rect: Rect::NOTHING,
             error: None,
             issues: Vec::new(),
             props_edit_open: false,
@@ -226,6 +311,9 @@ impl Default for App {
 impl App {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         let mut app = Self::default();
+        crate::theme::install_fonts(&cc.egui_ctx);
+        crate::theme::install_style(&cc.egui_ctx);
+        app.chrome.load_logo(&cc.egui_ctx);
         let saved = cc.storage.and_then(|s| s.get_string(THEME_KEY));
         if let Some(theme) = saved.as_deref().and_then(theme_from_str) {
             cc.egui_ctx.set_theme(theme);
@@ -262,6 +350,7 @@ impl App {
             || self.error.is_some()
             || self.pending.is_some()
             || self.mounting_check_open
+            || self.chrome.show_about
     }
 
     /// True when the panel differs from what is on disk (or, for a new
@@ -289,12 +378,81 @@ impl App {
     /// Carry out a held-back action; the user has dealt with their changes.
     pub(crate) fn proceed(&mut self, what: Pending, ctx: &egui::Context) {
         match what {
+            Pending::New => self.new_document(),
             Pending::Open => self.open(),
             Pending::Quit => {
                 self.quit_confirmed = true;
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
         }
+    }
+
+    /// Start over with a blank panel.
+    fn new_document(&mut self) {
+        self.doc = Document::new();
+        self.doc_name = DEFAULT_DOC_NAME.to_string();
+        self.file_path = None;
+        self.tool = Tool::Select;
+        self.view = View::default();
+        self.mark_saved();
+        #[cfg(target_arch = "wasm32")]
+        crate::files::forget_web_project();
+    }
+
+    /// Whether the command can run right now. Disabled ones are greyed out.
+    pub fn enabled(&self, action: Action) -> bool {
+        match action {
+            Action::Undo => self.doc.can_undo(),
+            Action::Redo => self.doc.can_redo(),
+            Action::DeleteSelected | Action::Nudge { .. } => self.doc.selected_id.is_some(),
+            Action::EditSelectedGauge => {
+                matches!(self.doc.selected_feature(), Some(Feature::Gauge(_)))
+            }
+            Action::ToggleGuide(Guide::HpTicks) => self.doc.panel.spec.is_eurorack(),
+            _ => true,
+        }
+    }
+
+    /// Whether the command is a switch that is on, or the active tool.
+    pub fn checked(&self, action: Action) -> bool {
+        match action {
+            Action::SetTool(tool) => self.tool == tool,
+            Action::SetTheme(theme) => self.theme_choice == theme,
+            Action::ToggleBrowser => self.chrome.show_browser,
+            Action::ToggleProperties => self.chrome.show_properties,
+            Action::ToggleGuide(guide) => self.guides.shown(guide),
+            _ => false,
+        }
+    }
+
+    /// One step of the zoom buttons, within the limits the canvas allows.
+    /// The panel's top left corner stays where it is, clear of the cards.
+    fn zoom_by(&mut self, factor: f32) {
+        self.view.zoom =
+            (self.view.zoom * factor).clamp(crate::canvas::MIN_ZOOM, crate::canvas::MAX_ZOOM);
+    }
+
+    /// Zoom and pan so the whole panel shows in the part of the view the
+    /// cards leave free.
+    fn fit(&mut self) {
+        let band = crate::ui::free_band(self.view_rect, &self.chrome);
+        if !band.is_positive() {
+            return;
+        }
+        let panel = &self.doc.panel;
+        let base = panelboss_core::specs::DEFAULT_SCALE as f32;
+        let size = egui::vec2(panel.width as f32, panel.height as f32) * base;
+        if size.x <= 0.0 || size.y <= 0.0 {
+            return;
+        }
+        let room =
+            (band.size() - Vec2::splat(2.0 * crate::canvas::FIT_MARGIN)).max(Vec2::splat(8.0));
+        let zoom = (room.x / size.x)
+            .min(room.y / size.y)
+            .clamp(crate::canvas::MIN_ZOOM, crate::canvas::MAX_ZOOM);
+        let origin = band.center() - size * zoom / 2.0;
+        self.view.zoom = zoom;
+        self.view.pan = origin - crate::canvas::home(self.view_rect);
     }
 
     /// The document name as shown to the user: starred while it has unsaved
@@ -309,6 +467,7 @@ impl App {
 
     pub fn run(&mut self, action: Action, ctx: &egui::Context) {
         match action {
+            Action::New => self.request(Pending::New, ctx),
             Action::Open => self.request(Pending::Open, ctx),
             Action::Quit => self.request(Pending::Quit, ctx),
             Action::Save => {
@@ -348,9 +507,25 @@ impl App {
                     self.tool = Tool::Select;
                 }
             }
-            Action::ZoomOut => self.view.zoom = (self.view.zoom - 0.25).max(0.25),
-            Action::ZoomIn => self.view.zoom = (self.view.zoom + 0.25).min(10.0),
+            Action::ZoomOut => self.zoom_by(1.0 / ZOOM_STEP),
+            Action::ZoomIn => self.zoom_by(ZOOM_STEP),
             Action::ResetView => self.view = View::default(),
+            Action::Fit => self.fit(),
+            Action::SetTheme(theme) => {
+                self.theme_choice = theme;
+                match theme {
+                    Some(theme) => ctx.set_theme(theme),
+                    None => ctx.set_theme(egui::ThemePreference::System),
+                }
+            }
+            Action::ToggleBrowser => self.chrome.show_browser = !self.chrome.show_browser,
+            Action::ToggleProperties => {
+                self.chrome.show_properties = !self.chrome.show_properties;
+            }
+            Action::ResetPanels => self.chrome.reset_panels(),
+            Action::ToggleGuide(guide) => self.guides.toggle(guide),
+            Action::SearchCommands => self.chrome.focus_search = true,
+            Action::About => self.chrome.show_about = true,
         }
     }
 
@@ -371,6 +546,12 @@ impl App {
             }
             if i.consume_shortcut(&shortcuts::OPEN) {
                 actions.push(Action::Open);
+            }
+            if i.consume_shortcut(&shortcuts::NEW) {
+                actions.push(Action::New);
+            }
+            if i.consume_shortcut(&shortcuts::SEARCH) {
+                actions.push(Action::SearchCommands);
             }
             if i.consume_shortcut(&shortcuts::QUIT) {
                 actions.push(Action::Quit);
@@ -450,9 +631,8 @@ fn theme_from_str(s: &str) -> Option<egui::Theme> {
 impl eframe::App for App {
     /// Called by eframe every 30 seconds and on exit.
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
-        if let Some(theme) = self.theme_choice {
-            storage.set_string(THEME_KEY, theme_to_str(theme).to_string());
-        }
+        let theme = self.theme_choice.map_or("system", theme_to_str);
+        storage.set_string(THEME_KEY, theme.to_string());
     }
 
     /// Only the theme and the window placement are remembered; panel layout
@@ -492,16 +672,20 @@ impl eframe::App for App {
             }
         }
 
-        egui::Panel::top("header").show(ui, |ui| self.header(ui, &mut actions));
-        egui::Panel::left("toolbar")
-            .exact_size(176.0)
-            .resizable(false)
-            .show(ui, |ui| self.toolbar(ui, &mut actions));
-        egui::Panel::right("properties")
-            .exact_size(250.0)
-            .resizable(false)
-            .show(ui, |ui| self.properties(ui, &mut actions));
-        egui::CentralPanel::no_frame().show(ui, |ui| self.canvas(ui));
+        // One window: the bar across the top, and under it the panel, edge
+        // to edge. Everything else floats over it as cards.
+        crate::ui::window_bar(self, ui);
+        egui::CentralPanel::no_frame().show(ui, |ui| {
+            self.view_rect = ui.available_rect_before_wrap();
+            self.canvas(ui);
+        });
+        crate::ui::cards(self, &ctx);
+        crate::ui::about_dialog(self, &ctx);
+        // What the chrome asked for. Dropped while a dialog is up.
+        let queued = std::mem::take(&mut self.queued);
+        if !self.modal_open() {
+            actions.extend(queued);
+        }
 
         self.gauge_dialog_ui(&ctx);
         self.mounting_dialog_ui(&ctx);
@@ -595,6 +779,28 @@ mod tests {
         assert!(app.error.is_some());
 
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn zoom_buttons_step_evenly_and_stay_within_limits() {
+        let mut app = App::default();
+        app.run(Action::ZoomIn, &egui::Context::default());
+        assert!((app.view.zoom - 1.25).abs() < 1e-6);
+        app.run(Action::ZoomOut, &egui::Context::default());
+        assert!((app.view.zoom - 1.0).abs() < 1e-6);
+
+        // Below the old 25% floor, zooming out must not jump back up.
+        app.view.zoom = 0.15;
+        app.run(Action::ZoomOut, &egui::Context::default());
+        assert!(app.view.zoom < 0.15);
+        for _ in 0..40 {
+            app.run(Action::ZoomOut, &egui::Context::default());
+        }
+        assert_eq!(app.view.zoom, crate::canvas::MIN_ZOOM);
+        for _ in 0..80 {
+            app.run(Action::ZoomIn, &egui::Context::default());
+        }
+        assert_eq!(app.view.zoom, crate::canvas::MAX_ZOOM);
     }
 
     #[test]

@@ -33,6 +33,12 @@ type Item = (
 const ITEMS: &[Item] = &[
     (
         "File",
+        "New",
+        Some((Modifiers::SUPER, Code::KeyN)),
+        Action::New,
+    ),
+    (
+        "File",
         "Open…",
         Some((Modifiers::SUPER, Code::KeyO)),
         Action::Open,
@@ -89,7 +95,11 @@ const ITEMS: &[Item] = &[
     ("Panel", "Check Mounting…", None, Action::CheckMounting),
     ("View", "Zoom In", None, Action::ZoomIn),
     ("View", "Zoom Out", None, Action::ZoomOut),
+    ("View", "Fit Panel", None, Action::Fit),
     ("View", "Actual Size", None, Action::ResetView),
+    ("View", "-", None, Action::Open),
+    ("View", "Browser", None, Action::ToggleBrowser),
+    ("View", "Properties", None, Action::ToggleProperties),
 ];
 
 const QUIT_ID: &str = "quit";

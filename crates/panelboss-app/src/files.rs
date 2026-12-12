@@ -21,21 +21,11 @@ pub enum ExportFormat {
 }
 
 impl ExportFormat {
-    pub const ALL: [ExportFormat; 3] = [ExportFormat::Svg, ExportFormat::Dxf, ExportFormat::Stp];
-
     pub fn extension(self) -> &'static str {
         match self {
             ExportFormat::Svg => "svg",
             ExportFormat::Dxf => "dxf",
             ExportFormat::Stp => "stp",
-        }
-    }
-
-    pub fn menu_label(self) -> &'static str {
-        match self {
-            ExportFormat::Svg => "SVG — vector / Inkscape",
-            ExportFormat::Dxf => "DXF — CAD / laser cutter",
-            ExportFormat::Stp => "STP — 3D solid / CAD (1 mm)",
         }
     }
 
@@ -196,6 +186,9 @@ mod web {
         /// Resolves to the saved file's name, or null if cancelled.
         #[wasm_bindgen(js_name = saveProject)]
         pub async fn save_project(name: &str, text: &str, as_new: bool) -> JsValue;
+        /// Forget which file Save writes back to.
+        #[wasm_bindgen(js_name = forgetProject)]
+        pub fn forget_project();
         #[wasm_bindgen(js_name = exportFile)]
         pub async fn export_file(
             name: &str,
@@ -205,6 +198,12 @@ mod web {
             extension: &str,
         ) -> JsValue;
     }
+}
+
+/// A new document has no file: the next Save must ask where to write.
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn forget_web_project() {
+    web::forget_project();
 }
 
 /// In a browser the file dialogs are asynchronous: each of these starts the
@@ -313,28 +312,32 @@ impl App {
         }
 
         let question = match pending {
+            Pending::New => "before starting a new panel",
             Pending::Open => "before opening another project",
             Pending::Quit => "before quitting",
         };
         let modal = egui::Modal::new(egui::Id::unique("unsaved_dialog")).show(ctx, |ui| {
             ui.set_max_width(420.0);
-            ui.strong(format!(
-                "Save changes to \u{201c}{}\u{201d} {question}?",
-                self.doc_name
-            ));
+            crate::ui::dialog_heading(
+                ui,
+                &format!(
+                    "Save changes to \u{201c}{}\u{201d} {question}?",
+                    self.doc_name
+                ),
+            );
             ui.add_space(4.0);
             ui.label("Your changes will be lost if you don't save them.");
             ui.add_space(12.0);
             let mut choice = None;
             ui.horizontal(|ui| {
-                if ui.button("Don't Save").clicked() {
+                if crate::ui::dialog_button(ui, "Don't Save").clicked() {
                     choice = Some(Choice::Discard);
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button("Save").clicked() {
+                    if crate::ui::dialog_button(ui, "Save").clicked() {
                         choice = Some(Choice::Save);
                     }
-                    if ui.button("Cancel").clicked() {
+                    if crate::ui::dialog_button(ui, "Cancel").clicked() {
                         choice = Some(Choice::Cancel);
                     }
                 });
@@ -374,9 +377,11 @@ impl App {
         let Some(message) = &self.error else { return };
         let modal = egui::Modal::new(egui::Id::unique("error_dialog")).show(ctx, |ui| {
             ui.set_max_width(460.0);
+            crate::ui::dialog_heading(ui, "Something went wrong");
             ui.label(message);
             ui.add_space(10.0);
-            ui.vertical_centered(|ui| ui.button("OK").clicked()).inner
+            ui.vertical_centered(|ui| crate::ui::dialog_button(ui, "OK").clicked())
+                .inner
         });
         if modal.inner || modal.should_close() {
             self.error = None;

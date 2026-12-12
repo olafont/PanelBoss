@@ -8,6 +8,11 @@
 // The project file currently open, when the browser gave us a handle to it.
 let projectHandle = null;
 
+// A new, blank document: Save must ask where to write again.
+export function forgetProject() {
+  projectHandle = null;
+}
+
 function isAbort(error) {
   return error && error.name === "AbortError";
 }
