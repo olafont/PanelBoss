@@ -12,7 +12,7 @@ path = "src/main.rs"
 
 [dependencies]
 panelboss-core = { path = "../panelboss-core" }
-eframe = { version = "0.37", features = ["persistence"] }
+eframe = { version = "0.38", features = ["persistence"] }
 
 # Only for the macOS event-loop option in main.rs; must be the winit that eframe uses.
 [target.'cfg(target_os = "macos")'.dependencies]
